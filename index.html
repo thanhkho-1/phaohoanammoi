@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>CỦA HMI ĐÓ</title>
+<style>
+html,body{
+    margin:0;
+    padding:0;
+    background:black;
+    overflow:hidden;
+}
+canvas{position:absolute;top:0;left:0;display:none;}
+#text{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    font-size:24px;
+    font-weight:bold;
+    font-family:Arial;
+    color:white;
+    text-align:center;
+    width:70%;
+    line-height:1.6;
+    pointer-events:none;
+    text-shadow:0 0 6px black,0 0 12px black,0 0 20px black;
+    display:none;
+}
+
+/* ===== LOCK SCREEN ===== */
+#lockScreen{
+    position:fixed;
+    top:0;left:0;
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+    overflow:hidden;
+    background: radial-gradient(ellipse at bottom, #0b1d3a 0%, #000000 100%);
+}
+
+/* SAO */
+.star{
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    opacity: 1; /* Làm ngôi sao sáng hơn */
+    animation: twinkle 2s linear infinite; /* Thời gian lấp lánh nhanh hơn */
+    width: 4px;  /* Tăng kích thước ngôi sao */
+    height: 4px; /* Tăng kích thước ngôi sao */
+}
+@keyframes twinkle{
+    0%{opacity:0.2;}
+    50%{opacity:1;}
+    100%{opacity:0.2;}
+}
+
+#lockTitle{
+    color:white;
+    font-size:28px;
+    margin-bottom:25px;
+    font-weight:bold;
+    text-shadow:0 0 10px hotpink;
+}
+
+/* KHUNG TIM */
+#squareBox{
+    position:relative;
+    width:260px;
+    height:260px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+/* TRÁI TIM */
+.heartShape{
+    position:absolute;
+    width:180px;
+    height:160px;
+    background:hotpink;
+    transform:rotate(-45deg);
+    animation:heartGlow 3s infinite alternate;
+    z-index:0;
+}
+.heartShape::before,
+.heartShape::after{
+    content:"";
+    position:absolute;
+    width:180px;
+    height:160px;
+    background:inherit;
+    border-radius:50%;
+}
+.heartShape::before{top:-90px;left:0;}
+.heartShape::after{left:90px;top:0;}
+
+.heart2{
+    width:130px;
+    height:115px;
+    background:deeppink;
+    animation-delay:1s;
+}
+.heart2::before,.heart2::after{
+    width:130px;
+    height:115px;
+}
+.heart2::before{top:-65px;}
+.heart2::after{left:65px;}
+
+@keyframes heartGlow{
+    from{filter:drop-shadow(0 0 10px hotpink);}
+    to{filter:drop-shadow(0 0 25px red);}
+}
+
+.rose{position:absolute;font-size:26px;}
+.rose.tl{top:-15px;left:-15px;}
+.rose.tr{top:-15px;right:-15px;}
+.rose.bl{bottom:-15px;left:-15px;}
+.rose.br{bottom:-15px;right:-15px;}
+
+#circleBox{
+    width:160px;
+    height:160px;
+    border-radius:50%;
+    border:4px solid white;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    animation:spin 6s linear infinite;
+    z-index:1;
+    background:rgba(0,0,0,0.5);
+}
+@keyframes spin{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+}
+
+#passwordInput{
+    width:110px;
+    height:40px;
+    border-radius:20px;
+    border:none;
+    text-align:center;
+    font-size:16px;
+    outline:none;
+}
+#enterBtn{
+    margin-top:15px;
+    font-size:20px;
+    font-weight:bold;
+    color:hotpink;
+    cursor:pointer;
+    text-shadow:0 0 10px hotpink,0 0 20px hotpink;
+    transition:0.3s;
+}
+#enterBtn:hover{transform:scale(1.1);}
+
+.petal{
+    position:absolute;
+    top:-20px;
+    font-size:20px;
+    pointer-events:none;
+    animation:fall linear forwards;
+}
+@keyframes fall{
+
+
+    0%{transform:translateY(0) rotate(0deg);opacity:1;}
+    100%{transform:translateY(110vh) rotate(360deg);opacity:0.8;}
+}
+#magicBall{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:130px;
+    height:130px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #fff, red, purple);
+    box-shadow:0 0 30px red, 0 0 60px purple;
+    z-index:10000;
+    display:none;
+}
+
+@keyframes colorShift{
+    0%{filter:hue-rotate(0deg);}
+    100%{filter:hue-rotate(360deg);}
+}
+
+@keyframes shakeBall{
+    0%{transform:translate(-50%,-50%) translateX(0);}
+    25%{transform:translate(-50%,-50%) translateX(-10px);}
+    50%{transform:translate(-50%,-50%) translateX(10px);}
+    75%{transform:translate(-50%,-50%) translateX(-6px);}
+    100%{transform:translate(-50%,-50%) translateX(0);}
+}
+
+@keyframes explodeBall{
+    0%{transform:translate(-50%,-50%) scale(1);opacity:1;}
+    100%{transform:translate(-50%,-50%) scale(3);opacity:0;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="lockScreen">
+    <div id="lockTitle">😝 Nhìn dì mà nhìN 😝</div>
+    <div id="squareBox">
+        <div class="heartShape"></div>
+        <div class="heartShape heart2"></div>
+        <div class="rose tl">🌹</div>
+        <div class="rose tr">🌹</div>
+        <div class="rose bl">🌹</div>
+        <div class="rose br">🌹</div>
+        <div id="circleBox">
+            <input type="password" id="passwordInput" placeholder="Nhập mật khẩu">
+            <div id="enterBtn">🔑 nÌ </div>
+        </div>
+    </div>
+</div>
+
+<canvas id="c"></canvas>
+<div id="text"></div>
+<audio id="lockMusic" src="nhac2.mp3" loop></audio>
+
+<audio id="fire" src="firework.mp3" loop></audio>
+<audio id="tet" src="tet.mp3" loop></audio>
+
+<script>
+/* ===== TẠO SAO ===== */
+for(let i=0;i<500;i++){
+    const star = document.createElement("div");
+    star.className = "star";
+    let size = Math.random() * 4 + 2;  /* Tăng kích thước ngôi sao */
+    star.style.width = size + "px";
+    star.style.height = size + "px";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.animationDuration = (Math.random() * 3 + 2) + "s";
+    document.getElementById("lockScreen").appendChild(star);
+}
+
+/* ===== PHÁO HOA GIỮ NGUYÊN ===== */
+
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+window.onresize=()=>{canvas.width=innerWidth;canvas.height=innerHeight};
+
+let particles=[],hearts=[],floatTexts=[];
+let activeFireworks=0,canLaunch=true,waitingNextBatch=false;
+let unlocked=false;
+
+function rand(min,max){return Math.random()*(max-min)+min}
+
+function createPetal(){
+    
+    if(unlocked) return;
+
+    const flowers = ["🌸","🌺","🌹","🌼","🌷","💮"];
+
+    for(let i=0;i<4;i++){ // mỗi lần rơi 4 hoa
+        const petal=document.createElement("div");
+        petal.className="petal";
+
+        // random loại hoa
+        petal.innerText = flowers[Math.floor(Math.random()*flowers.length)];
+
+        // vị trí ngang ngẫu nhiên
+        petal.style.left = Math.random()*window.innerWidth+"px";
+
+        // kích thước ngẫu nhiên
+        petal.style.fontSize = (16+Math.random()*18)+"px";
+
+        // thời gian rơi
+        petal.style.animationDuration = (4+Math.random()*5)+"s";
+
+        // 50% rơi thẳng, 50% rơi nghiêng
+        if(Math.random() > 0.5){
+            petal.style.animationName = "fall";
+        }else{
+            petal.style.animationName = "fallSide";
+        }
+
+        document.getElementById("lockScreen").appendChild(petal);
+        setTimeout(()=>petal.remove(),10000);
+}
+}
+setInterval(createPetal,100);
+
+const passwordInput=document.getElementById("passwordInput");
+const enterBtn=document.getElementById("enterBtn");
+const lockScreenEl=document.getElementById("lockScreen");
+const textEl=document.getElementById("text");
+const fire=document.getElementById("fire");
+const tet=document.getElementById("tet");
+const lockMusic=document.getElementById("lockMusic");
+document.addEventListener("keydown",function(){
+    if(!unlocked){
+        lockMusic.play();
+    }
+},{once:true});
+
+
+
+enterBtn.onclick=function(){
+
+    if(passwordInput.value==="26072007"){
+
+        const ball=document.getElementById("magicBall");
+        ball.style.display="block";
+
+        // đổi màu + rung
+        ball.style.animation="colorShift 1.5s linear infinite, shakeBall 0.3s infinite";
+
+        // sau 3 giây thì nổ
+        setTimeout(()=>{
+
+            ball.style.animation="explodeBall 0.6s forwards";
+
+            setTimeout(()=>{
+
+                ball.style.display="none";
+                lockMusic.pause();
+lockMusic.currentTime=0;
+
+
+                unlocked=true;
+                lockScreenEl.style.display="none";
+                canvas.style.display="block";
+                textEl.style.display="block";
+                fire.play();
+                tet.play();
+                typeText();
+                animate();
+                launchBatch();
+
+            },600);
+
+        },10000);
+
+    }else{
+        passwordInput.value="";
+        passwordInput.placeholder="Sai rồi 😝";
+    }
+
+};
+
+        
+
+const images=[];
+["hmi.png","hmi2.png","hmi3.png","hmi4.png"].forEach(s=>{
+    let i=new Image(); i.src=s; images.push(i);
+});
+
+const message="🎉 Chúc Hmi của năm 2026 ngày càng xinh đẹp hơn nè  ,mạnh mẽ hơn nè và luôn rạng rỡ như ánh pháo hoa này nha. 1 năm mới gặp được thật nhiều may mắn , có nhiều kỉ niệm bên gia đình và người thân. Được sống với những gì mình muốn nha và luôn nở nụ cười trên môi chứ không cần phải theo cảm xúc của ai hết. Và mong là trong năm nay hmi sẽ đạt được 1 mục tiêu gì đó cho riêng bản thân mình nhé . Với lại bạn luôn ở đây nha nên là lúc nào cần tâm sự hay giúp đỡ thì cứ tìm đến nhé. hì hì 🎆";
+
+let index=0;
+function typeText(){
+    if(index<=message.length){
+        textEl.innerText=message.slice(0,index);
+        textEl.style.color=`hsl(${Math.random()*360},100%,65%)`;
+        index++; setTimeout(typeText,200);
+    }
+}
+
+function spawnHeart(){
+    for(let i=0;i<2;i++){
+        hearts.push({x:rand(0,canvas.width),y:canvas.height+20,size:rand(6,14),vy:rand(0.3,1.2),color:`hsl(${Math.random()*360},100%,60%)`,life:canvas.height+100});
+    }
+}
+setInterval(spawnHeart,180);
+
+function drawHeart(x,y,s,c){
+    ctx.fillStyle=c;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.bezierCurveTo(x-s,y-s,x-2*s,y+s/2,x,y+s);
+    ctx.bezierCurveTo(x+2*s,y+s/2,x+s,y-s,x,y);
+    ctx.fill();
+}
+
+function spawnFloatText(){
+    floatTexts.push({x:rand(0,canvas.width),y:canvas.height+20,vy:rand(0.3,0.8),life:canvas.height+100,size:rand(10,14),color:`hsl(${Math.random()*360},100%,70%)`});
+}
+setInterval(spawnFloatText,200);
+
+function launchFirework(){
+    activeFireworks++;
+    const x=rand(100,canvas.width-100);
+    let y=canvas.height;
+    const targetY=rand(canvas.height*0.25,canvas.height*0.5);
+    const speed=rand(6,9);
+    let trail=[];
+    function fly(){
+        trail.push({x,y});
+        if(trail.length>12) trail.shift();
+        trail.forEach(t=>{
+            ctx.fillStyle="orange";
+            ctx.beginPath();
+            ctx.arc(t.x,t.y,3,0,Math.PI*2);
+            ctx.fill();
+        });
+        y-=speed;
+        if(y>targetY) requestAnimationFrame(fly);
+        else{explode(x,y);activeFireworks--;}
+    }
+    fly();
+}
+
+function explode(x,y){
+    for(let i=0;i<60;i++){
+        let a=Math.random()*Math.PI*2,s=rand(2,5);
+        particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:120,type:"dot",color:`hsl(${Math.random()*360},100%,60%)`});
+    }
+    for(let i=0;i<20;i++){
+        let a=Math.random()*Math.PI*2,s=rand(1,3);
+        particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:140,type:"text",text:"hmi",color:`hsl(${Math.random()*360},100%,70%)`});
+    }
+    for(let a=0;a<Math.PI*2;a+=0.18){
+        let r=10;
+        let hx=r*16*Math.pow(Math.sin(a),3);
+        let hy=-r*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));
+        particles.push({x,y,vx:hx*0.02,vy:hy*0.02,life:180,type:"img",size:rand(20,40),img:images[Math.floor(Math.random()*images.length)]});
+    }
+}
+
+function launchBatch(){
+    if(!canLaunch)return;
+    canLaunch=false;
+    for(let i=0;i<8;i++) launchFirework();
+}
+
+function animate(){
+    if(!unlocked)return;
+    ctx.fillStyle="rgba(0,0,0,0.25)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    for(let i=hearts.length-1;i>=0;i--){
+        let h=hearts[i]; h.y-=h.vy; h.life--;
+        drawHeart(h.x,h.y,h.size,h.color);
+        if(h.life<=0) hearts.splice(i,1);
+    }
+
+    for(let i=floatTexts.length-1;i>=0;i--){
+        let t=floatTexts[i]; t.y-=t.vy; t.life--;
+        ctx.fillStyle=t.color;
+        ctx.font=`${t.size}px Arial`;
+        ctx.fillText("hilu hilu",t.x,t.y);
+        if(t.life<=0) floatTexts.splice(i,1);
+    }
+
+    for(let i=particles.length-1;i>=0;i--){
+        let p=particles[i];
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.03; p.life--;
+
+        if(p.type==="text"){
+            ctx.fillStyle=p.color;
+            ctx.font="14px Arial";
+            ctx.fillText(p.text,p.x,p.y);
+        }else if(p.type==="img"){
+            ctx.drawImage(p.img,p.x,p.y,p.size,p.size);
+        }else{
+            ctx.fillStyle=p.color;
+            ctx.beginPath();
+            ctx.arc(p.x,p.y,3,0,Math.PI*2);
+            ctx.fill();
+        }
+
+        if(p.life<=0) particles.splice(i,1);
+    }
+
+    if(particles.length<15 && activeFireworks===0 && !canLaunch && !waitingNextBatch){
+        waitingNextBatch=true;
+        setTimeout(()=>{
+            canLaunch=true;
+            waitingNextBatch=false;
+            launchBatch();
+        },500);
+    }
+
+    requestAnimationFrame(animate);
+}
+</script>
+<div id="magicBall"></div>
+
+</body>
+</html>
